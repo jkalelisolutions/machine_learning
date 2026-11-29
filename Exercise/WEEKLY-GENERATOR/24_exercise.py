@@ -15,6 +15,13 @@ Log= Path("C:/Users/DELL/Documents/Sales/Sales.log")
 Processed_file=Path("C:/Users/DELL/Documents/Sales/processed_sales.log")
 client= anthropic.Anthropic(api_key=os.getenv("ANTHROPIC_API"))
 
+logging.basicConfig(
+    filename=Log,
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)s | %(message)s",
+    encoding="utf-8",
+    force=True
+)
 
 def get_processed():
     if not Processed_file.exists():
@@ -43,54 +50,75 @@ def process_file_daily():
 
 
 
-def merge_files(file: Path)->None:
-    output= file/"Merged_Sales.csv"
-    
-    csv_path= [
-        p for p in file.iterdir()
-        if p.is_file() and p.suffix.lower()== ".csv" and p != output
+def merge_files(folder: Path) -> Path:
+    output = folder / "Merged_Sales.csv"
+    csv_paths = [
+        path for path in folder.iterdir()
+        if path.is_file()
+        and path.suffix.lower() == ".csv"
+        and path != output
     ]
-    
-    if not csv_path:
-        raise FileNotFoundError(f"No csv file found in {file}")
-    fieldnames= None
 
-    with output.open("w", encoding="utf-8-sig", newline="") as f:
-        writer= None
-        for paths in csv_path:
-            with paths.open( newline="", encoding="utf-8-sig") as input:
-                reader= csv.DictReader(input)
+    if not csv_paths:
+        raise FileNotFoundError(f"No CSV files found in {folder}")
+
+    fieldnames = None
+    writer = None
+
+    with output.open("w", encoding="utf-8-sig", newline="") as output_file:
+        for source_path in csv_paths:
+            with source_path.open(encoding="utf-8-sig", newline="") as input_file:
+                reader = csv.DictReader(input_file)
+
+                
                 if not reader.fieldnames:
                     continue
-                if fieldnames is None:
-                    fieldnames= reader.fieldnames
-                    writer = csv.DictWriter(f, fieldnames=fieldnames)
-                    writer.writeheader()
-                elif reader.fieldnames != fieldnames:
-                    raise ValueError(f"{paths} has different columns.")
-    
 
+                if writer is None:
+                    fieldnames = reader.fieldnames
+                    writer = csv.DictWriter(output_file, fieldnames=fieldnames)
+                    writer.writeheader()
+                    
+                    
+                elif reader.fieldnames != fieldnames:
+                    raise ValueError(f"{source_path} has different columns.")
+                rows = list(reader)
+                writer.writerows(rows)
+
+                   
+
+        if writer is None:
+            raise ValueError(f"No CSV files with headers found in {folder}")
+
+    return output
+    
+    
+        
+    
+                
 def send_email(summary):
     email=  merge_files(summary)
     sales= [] 
-    if email:
-        with open(email,"r", encoding="utf-8", newline="")as f:
+    if email is None:
+        return {"No data found."}
+    with open(email,"r", encoding="utf-8-sig", newline="")as f:
             data= list(csv.DictReader(f))
-        for data in summary:
-            name= data["Name"]
-            total= float(sum(data["Totals"]))
+    for row in data:
+            name= row["Name"].strip().lower()
+            total= float(row["Total"])
             sales.append(
                 f"<tr>"
                 f"<td>{name}</td>"
                 f"<td>KES {total}</td>"
                 f"</tr>"
             )
+    text= "\n".join(f"{row['Name']}: {row['Total']}" for row in data)
 
-            html_body = f"""
+    html_body = f"""
                  <html>
                     <body>
                        <h2>Sales Summary</h2>
-                         <table style="border-collapse: collapse; border="1" cellpadding="8"">
+                         <table style="border="1" cellpadding="8"">
                             <thead>
                               <tr style="background:#1F4E79; color:white;">
                                  <th style="border: 1px solid #ccc; padding: 8px;">Name</th>
@@ -104,52 +132,62 @@ def send_email(summary):
                     </body>
                 </html>
              """
-            system_prompt="""You are a professional Sales Trend Analyzer
+    system_prompt="""You are a professional Sales Trend Analyzer
             Your Rules:
             1. Be brief and professional. Your answer should not be above four sentences.
             2. You analyze the weekly summary of the merged_files(), and provide a comment about the weekly sales.
             3. You only task is to provide analysis about the sales every end of week, do not go out of scope.
+            4. Calculate the sum of Total and display the results.
             """
+    if not data:
+      raise ValueError("Merged CSV contains no data rows")
 
+    print("Calling Anthropic...")
+    try:
             response= client.messages.create(
                 model="claude-haiku-4-5",
                 max_tokens=512,
                 system=system_prompt,
-                messages=[{"role":"user","content":summary}]
+                messages=[{"role":"user","content":text}]
             )
             
-            text_parts = [
+            
+    except anthropic.APIConnectionError:
+            raise RuntimeError("Anthropic connection failed") 
+    except anthropic.RateLimitError:
+            raise RuntimeError("Anthropic rate limit reached") 
+    except anthropic.AuthenticationError:
+            raise RuntimeError("Anthropic authentication failed") 
+    text_parts = [
                    block.text
                    for block in response.content
                    if block.type == "text"
                 ]
-            if not text_parts:
+    if not text_parts:
                  raise ValueError("Anthropic response contained no text block")
 
-            reply = "\n".join(text_parts)
+    reply = "\n".join(text_parts)
+    print("Anthropic response received")
+    email_address = os.getenv("EMAIL_ADDRESS")
+    app_password = os.getenv("EMAIL_APP")
 
-            msg= MIMEMultipart("alternative")
-            msg["Subject"]= "Consolidated Weekly Report"
-            if msg["To"] :
-                os.getenv("EMAIL_ADDRESS")
-            msg.attach(MIMEText(html_body,"html"))
-            msg.attach(MIMEText(reply,"plain", "utf-8"))
 
-            with smtplib.SMTP_SSL("smtp.gmail.com",465) as server:
-                server.login(os.getenv("EMAIL_ADDRESS"), os.getenv("EMAIL_APP"))
+    msg= MIMEMultipart("alternative")
+    msg["Subject"]= "Consolidated Weekly Report"
+    msg["To"] = os.getenv("EMAIL_ADDRESS")
+    msg.attach(MIMEText(html_body,"html"))
+    msg.attach(MIMEText(reply,"plain", "utf-8"))
+
+    with smtplib.SMTP_SSL("smtp.gmail.com",465) as server:
+                server.login(email_address, app_password)
                 server.send_message(msg)
-    return f"{email}"
-
-
-
-logging.basicConfig(
-    filename=Log,
-    level=logging.INFO,
-    format="%(asctime)s | %(levelname)s | %(message)s",
-    encoding="utf-8"
-)
+    print("Email sent successfully")
 
 if __name__ == "__main__":
-    raise SystemExit(send_email(Source))
-
-print("Success")
+    logging.info("Report process started")
+    try:
+        send_email(Source)
+    except Exception:
+        logging.exception("Report process failed")
+        raise
+    logging.info("Report sent successfully")
