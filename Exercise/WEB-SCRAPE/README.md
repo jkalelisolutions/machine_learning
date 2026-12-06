@@ -5,7 +5,7 @@ A simple script used to scrape/fetch useful data from a website. It can be used 
 ## To Setup
 
 1. pip install csv BeautifulSoup4 requests
-2. Check if the website allows scraping by using robots.txt e.g. "https://url/robots.txt"
+2. Check if the website allows scraping by using robots.txt e.g. "<https://url/robots.txt>"
 
 ### To Run
 
