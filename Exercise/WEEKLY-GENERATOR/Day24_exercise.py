@@ -2,14 +2,13 @@ import os, csv,smtplib
 import shutil
 import logging
 import schedule
-from datetime import datetime
 import time
 from pathlib import Path
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart 
 import anthropic
 from dotenv import load_dotenv
-load_dotenv(Path(__file__).resolve().with_name(".env"))
+load_dotenv(Path(__file__).resolve().with_name("config.env"))
 Source = Path(
     os.getenv("SALES_DATA_DIR", str(Path.home() / "Documents" / "Sales"))
 ).expanduser()
@@ -41,15 +40,24 @@ def mark_processed(filename:str) -> None:
         f.write(f"{filename}\n")
 
 def process_file_daily():
-    today= Source/f"{datetime.today().isoformat()}.csv"
     processed= get_processed()
-    if today.is_file() and today.name in processed:
-        with today.open("r",encoding="utf-8-sig", newline="") as f:
-            reader= csv.DictReader(f)
+    merged_output = Source / "Merged_Sales.csv"
+
+    for path in sorted(Source.iterdir()):
+        if not path.is_file() or path.suffix.lower() != ".csv" or path == merged_output:
+            continue
+        if path.name in processed:
+            continue
+
+        with path.open("r", encoding="utf-8-sig", newline="") as f:
+            reader = csv.DictReader(f)
             if not reader.fieldnames or not any(name and name.strip() for name in reader.fieldnames):
-                return f"{today.name}: skipped because it has no columns"
-            
-        mark_processed(today.name)
+                logging.warning("Skipped sales file with no columns: %s", path.name)
+                continue
+
+        mark_processed(path.name)
+        processed.add(path.name)
+        logging.info("Processed new sales file: %s", path.name)
 
 
 
@@ -190,8 +198,15 @@ def send_email(summary):
 if __name__ == "__main__":
     logging.info("Report process started")
     try:
-        send_email(Source)
+        schedule.every().day.at("18:00").do(process_file_daily)
+        schedule.every().friday.at("18:00").do(merge_files, folder=Source)
+        schedule.every().saturday.at("18:00").do(send_email, summary=Source)
+        
+        while True:
+            schedule.run_pending()
+            time.sleep(30)
     except Exception:
         logging.exception("Report process failed")
-        raise
-    logging.info("Report sent successfully")
+    else:
+        logging.info("Report process completed successfully")
+    
