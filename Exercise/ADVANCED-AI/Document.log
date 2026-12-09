@@ -1,0 +1,78 @@
+2026-12-08 16:12:32,106 | INFO | [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-12-08 16:12:32,107 | INFO | [33mPress CTRL+C to quit[0m
+2026-12-08 16:12:32,109 | INFO |  * Restarting with stat
+2026-12-08 16:12:39,545 | WARNING |  * Debugger is active!
+2026-12-08 16:12:39,550 | INFO |  * Debugger PIN: 761-569-459
+2026-12-08 16:15:41,480 | INFO | [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-12-08 16:15:41,480 | INFO | [33mPress CTRL+C to quit[0m
+2026-12-08 16:15:41,482 | INFO |  * Restarting with stat
+2026-12-08 16:15:47,050 | WARNING |  * Debugger is active!
+2026-12-08 16:15:47,053 | INFO |  * Debugger PIN: 761-569-459
+2026-12-08 16:19:15,289 | INFO |  * Detected change in 'C:\\Users\\DELL\\Desktop\\Machine Learning 2\\Exercise\\ADVANCED-AI\\day30_exercise.py', reloading
+2026-12-08 16:19:15,617 | INFO |  * Restarting with stat
+2026-12-08 16:19:22,943 | WARNING |  * Debugger is active!
+2026-12-08 16:19:22,948 | INFO |  * Debugger PIN: 761-569-459
+2026-12-08 16:19:26,331 | INFO |  * Detected change in 'C:\\Users\\DELL\\Desktop\\Machine Learning 2\\Exercise\\ADVANCED-AI\\day30_exercise.py', reloading
+2026-12-08 16:19:26,792 | INFO |  * Restarting with stat
+2026-12-08 16:19:33,461 | WARNING |  * Debugger is active!
+2026-12-08 16:19:33,465 | INFO |  * Debugger PIN: 761-569-459
+2026-12-08 19:10:24,854 | INFO |  * Detected change in 'C:\\Users\\DELL\\Desktop\\Machine Learning 2\\Exercise\\ADVANCED-AI\\day30_exercise.py', reloading
+2026-12-08 19:10:26,480 | INFO |  * Restarting with stat
+2026-12-08 19:10:44,727 | WARNING |  * Debugger is active!
+2026-12-08 19:10:44,731 | INFO |  * Debugger PIN: 761-569-459
+2026-12-08 19:12:22,882 | INFO |  * Detected change in 'C:\\Users\\DELL\\Desktop\\Machine Learning 2\\Exercise\\ADVANCED-AI\\day30_exercise.py', reloading
+2026-12-08 19:12:23,787 | INFO |  * Restarting with stat
+2026-12-08 19:12:37,390 | WARNING |  * Debugger is active!
+2026-12-08 19:12:37,399 | INFO |  * Debugger PIN: 761-569-459
+2026-12-08 19:17:13,239 | INFO |  * Detected change in 'C:\\Users\\DELL\\Desktop\\Machine Learning 2\\Exercise\\ADVANCED-AI\\day30_exercise.py', reloading
+2026-12-08 19:17:14,557 | INFO |  * Restarting with stat
+2026-12-08 19:17:43,747 | WARNING |  * Debugger is active!
+2026-12-08 19:17:43,750 | INFO |  * Debugger PIN: 761-569-459
+2026-12-09 06:14:15,505 | INFO | [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-12-09 06:14:15,505 | INFO | [33mPress CTRL+C to quit[0m
+2026-12-09 06:14:15,507 | INFO |  * Restarting with stat
+2026-12-09 06:14:18,354 | WARNING |  * Debugger is active!
+2026-12-09 06:14:18,357 | INFO |  * Debugger PIN: 761-569-459
+2026-12-09 06:16:13,109 | INFO | [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-12-09 06:16:13,109 | INFO | [33mPress CTRL+C to quit[0m
+2026-12-09 06:16:13,112 | INFO |  * Restarting with stat
+2026-12-09 06:16:16,105 | WARNING |  * Debugger is active!
+2026-12-09 06:16:16,108 | INFO |  * Debugger PIN: 761-569-459
+2026-12-09 06:17:56,901 | INFO |  * Detected change in 'C:\\Users\\DELL\\Desktop\\Machine Learning 2\\Exercise\\ADVANCED-AI\\day30_exercise.py', reloading
+2026-12-09 06:17:57,940 | INFO |  * Restarting with stat
+2026-12-09 06:18:12,667 | WARNING |  * Debugger is active!
+2026-12-09 06:18:12,671 | INFO |  * Debugger PIN: 761-569-459
+2026-12-09 06:29:07,299 | INFO | [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-12-09 06:29:07,300 | INFO | [33mPress CTRL+C to quit[0m
+2026-12-09 06:29:07,302 | INFO |  * Restarting with stat
+2026-12-09 06:29:12,940 | WARNING |  * Debugger is active!
+2026-12-09 06:29:12,944 | INFO |  * Debugger PIN: 761-569-459
+2026-12-09 06:29:37,631 | INFO | 127.0.0.1 - - [09/Dec/2026 06:29:37] "GET / HTTP/1.1" 200 -
+2026-12-09 06:29:37,831 | INFO | 127.0.0.1 - - [09/Dec/2026 06:29:37] "GET /static/document.js HTTP/1.1" 200 -
+2026-12-09 06:29:38,055 | INFO | 127.0.0.1 - - [09/Dec/2026 06:29:38] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+2026-12-09 06:29:52,066 | INFO | Starting research stage
+2026-12-09 06:29:55,087 | INFO | HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 401 Unauthorized"
+2026-12-09 06:29:55,091 | ERROR | OpenAI authentication failed: Error code: 401 - {'error': {'message': 'Your API key has expired. Create a new API key to continue.', 'type': 'invalid_request_error', 'code': 'expired_secret_key', 'param': None}, 'status': 401}
+2026-12-09 06:29:55,092 | INFO | 127.0.0.1 - - [09/Dec/2026 06:29:55] "[35m[1mPOST /api/output HTTP/1.1[0m" 503 -
+2026-12-09 06:30:46,890 | INFO |  * Detected change in 'C:\\Users\\DELL\\Desktop\\Machine Learning 2\\Exercise\\ADVANCED-AI\\day30_exercise.py', reloading
+2026-12-09 06:30:47,396 | INFO |  * Restarting with stat
+2026-12-09 06:30:51,422 | WARNING |  * Debugger is active!
+2026-12-09 06:30:51,427 | INFO |  * Debugger PIN: 761-569-459
+2026-12-09 06:31:07,575 | INFO |  * Detected change in 'C:\\Users\\DELL\\Desktop\\Machine Learning 2\\Exercise\\ADVANCED-AI\\day30_exercise.py', reloading
+2026-12-09 06:31:08,358 | INFO |  * Restarting with stat
+2026-12-09 06:31:12,967 | WARNING |  * Debugger is active!
+2026-12-09 06:31:12,970 | INFO |  * Debugger PIN: 761-569-459
+2026-12-09 06:31:15,560 | INFO |  * Detected change in 'C:\\Users\\DELL\\Desktop\\Machine Learning 2\\Exercise\\ADVANCED-AI\\day30_exercise.py', reloading
+2026-12-09 06:31:15,958 | INFO |  * Restarting with stat
+2026-12-09 06:31:21,606 | WARNING |  * Debugger is active!
+2026-12-09 06:31:21,611 | INFO |  * Debugger PIN: 761-569-459
+2026-12-09 06:31:25,933 | INFO |  * Detected change in 'C:\\Users\\DELL\\Desktop\\Machine Learning 2\\Exercise\\ADVANCED-AI\\day30_exercise.py', reloading
+2026-12-09 06:31:26,634 | INFO |  * Restarting with stat
+2026-12-09 06:31:31,427 | WARNING |  * Debugger is active!
+2026-12-09 06:31:31,431 | INFO |  * Debugger PIN: 761-569-459
+2026-12-09 06:31:41,987 | INFO | 127.0.0.1 - - [09/Dec/2026 06:31:41] "[33mGET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1[0m" 404 -
