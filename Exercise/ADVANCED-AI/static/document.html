@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4eb">
+  <title>FileIT — Document assistant</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --cream: #f6f4eb;
+      --paper: #fffefa;
+      --ink: #20394a;
+      --muted: #6f7a79;
+      --blue: #315d78;
+      --blue-deep: #23465d;
+      --green: #47745b;
+      --green-soft: #e8f0e8;
+      --brown: #886b50;
+      --line: #e7e4d8;
+      --danger: #a8473e;
+      --shadow: 0 18px 48px rgba(37, 57, 57, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(ellipse at 86% 4%, rgba(196, 214, 194, .38), transparent 31rem),
+        var(--cream);
+      color: var(--ink);
+      font: 16px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    [hidden] { display: none !important; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .topbar {
+      width: min(1120px, calc(100% - 48px));
+      height: 82px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(49, 93, 120, .12);
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--blue);
+      color: white;
+      font-family: Georgia, serif;
+      font-size: 23px;
+      font-weight: 700;
+    }
+    .brand-name { font-family: Georgia, "Times New Roman", serif; font-size: 21px; font-weight: 700; }
+    .brand-note { color: var(--muted); font-size: 13px; }
+    .privacy-note { color: var(--green); font-size: 13px; font-weight: 650; }
+
+    main { width: min(1120px, calc(100% - 48px)); margin: 0 auto; padding: 54px 0 76px; }
+    .intro { max-width: 720px; margin-bottom: 34px; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { width: 19px; height: 2px; background: var(--brown); content: ""; }
+    h1 {
+      margin: 0;
+      color: var(--blue-deep);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(35px, 5vw, 55px);
+      font-weight: 500;
+      letter-spacing: -.035em;
+      line-height: 1.08;
+    }
+    .intro p { max-width: 590px; margin: 15px 0 0; color: var(--muted); font-size: 17px; }
+
+    .workspace { display: grid; grid-template-columns: minmax(0, 760px); justify-content: center; gap: 22px; align-items: start; }
+    .workspace.has-results { grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); }
+    .panel {
+      overflow: hidden;
+      border: 1px solid rgba(49, 93, 120, .1);
+      border-radius: 20px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+    .panel-inner { padding: 25px; }
+    .panel-heading { display: flex; align-items: flex-start; gap: 13px; margin-bottom: 20px; }
+    .step {
+      display: grid;
+      flex: 0 0 34px;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 11px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 750;
+    }
+    h2 { margin: 0; color: var(--blue-deep); font-family: Georgia, "Times New Roman", serif; font-size: 22px; font-weight: 600; }
+    .panel-heading p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+
+    .drop-zone {
+      display: flex;
+      width: 100%;
+      min-height: 218px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      border: 1.5px dashed #b6c8bd;
+      border-radius: 15px;
+      background: linear-gradient(145deg, #f8faf5, #f5f7f0);
+      color: var(--ink);
+      text-align: center;
+      transition: border-color .18s ease, background .18s ease, transform .18s ease;
+    }
+    .drop-zone:hover, .drop-zone:focus-visible, .drop-zone.is-dragging {
+      border-color: var(--green);
+      background: #edf4ec;
+      outline: none;
+    }
+    .drop-zone.is-dragging { transform: scale(1.01); }
+    .upload-icon {
+      display: grid;
+      width: 51px;
+      height: 51px;
+      margin-bottom: 12px;
+      place-items: center;
+      border-radius: 16px;
+      background: #e6eee6;
+      color: var(--green);
+    }
+    .upload-icon svg { width: 24px; height: 24px; }
+    .drop-title { font-weight: 700; }
+    .drop-subtitle { margin-top: 3px; color: var(--muted); font-size: 13px; }
+    .file-hint { margin-top: 11px; color: var(--brown); font-size: 12px; }
+    .selected-file { display: flex; align-items: center; gap: 9px; margin-top: 14px; color: var(--blue); font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
+    .selected-file svg { flex: 0 0 17px; width: 17px; height: 17px; }
+
+    .primary-button, .download-button {
+      display: inline-flex;
+      min-height: 46px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: 11px;
+      background: var(--blue);
+      color: #fff;
+      font-weight: 700;
+      transition: background .18s ease, transform .18s ease;
+    }
+    .primary-button { width: 100%; margin-top: 19px; }
+    .primary-button:hover:not(:disabled), .download-button:hover:not(:disabled) { transform: translateY(-1px); background: var(--blue-deep); }
+    .primary-button:disabled, .download-button:disabled { cursor: not-allowed; opacity: .48; }
+    .primary-button svg, .download-button svg { width: 17px; height: 17px; }
+    .status { min-height: 22px; margin: 12px 0 0; color: var(--muted); font-size: 13px; text-align: center; }
+    .status.error { color: var(--danger); }
+
+    .results { display: grid; gap: 20px; }
+    .summary-card { padding: 24px 25px; }
+    .summary-title-row { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 15px; }
+    .summary-title { display: flex; align-items: center; gap: 11px; }
+    .summary-title .step { background: #edf0e5; color: var(--brown); }
+    .download-button { min-height: 39px; padding: 0 13px; border: 1px solid #d8e2d9; background: #f3f7f1; color: var(--green); font-size: 13px; white-space: nowrap; }
+    .download-button:hover:not(:disabled) { background: var(--green); color: white; }
+    .stage-details { margin: 18px 0; border-top: 1px solid var(--line); }
+    .stage-details + .stage-details { margin-top: 0; }
+    .stage-details summary { padding: 12px 2px; color: var(--green); cursor: pointer; font-size: 14px; font-weight: 700; }
+    .stage-content { padding: 0 2px 14px; color: #536365; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .final-summary-heading { margin: 20px 0 9px; color: var(--blue-deep); font-size: 15px; font-weight: 750; }
+    .summary-text { color: #42545b; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .summary-text p { margin: 0 0 12px; }
+    .summary-text p:last-child { margin-bottom: 0; }
+
+    .chat-card { padding: 24px 25px; }
+    .chat-title { display: flex; align-items: center; gap: 11px; margin-bottom: 4px; }
+    .chat-title .step { background: #e8eef2; color: var(--blue); }
+    .chat-description { margin: 0 0 17px 45px; color: var(--muted); font-size: 13px; }
+    .chat-history { display: grid; max-height: 360px; gap: 12px; overflow-y: auto; margin: 0 0 15px; padding: 3px 2px; }
+    .chat-message { max-width: 91%; padding: 12px 14px; border-radius: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .chat-message.user { justify-self: end; border-bottom-right-radius: 4px; background: var(--blue); color: white; }
+    .chat-message.assistant { justify-self: start; border: 1px solid var(--line); border-bottom-left-radius: 4px; background: #f8f7f0; color: var(--ink); }
+    .chat-form { display: flex; gap: 9px; }
+    .chat-input {
+      min-width: 0;
+      flex: 1;
+      height: 45px;
+      padding: 0 13px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: white;
+      color: var(--ink);
+    }
+    .chat-input:focus { border-color: var(--green); outline: 3px solid rgba(71, 116, 91, .13); }
+    .send-button { display: grid; width: 46px; height: 45px; flex: 0 0 46px; place-items: center; border: 0; border-radius: 10px; background: var(--green); color: white; }
+    .send-button:hover:not(:disabled) { background: #365d47; }
+    .send-button:disabled { cursor: wait; opacity: .55; }
+    .send-button svg { width: 18px; height: 18px; }
+    .chat-error { margin: 9px 0 0; color: var(--danger); font-size: 13px; }
+    .footer-note { margin: 24px 0 0; color: var(--muted); font-size: 12px; text-align: center; }
+
+    @media (max-width: 760px) {
+      .topbar, main { width: min(100% - 32px, 560px); }
+      .topbar { height: 70px; }
+      .privacy-note { max-width: 130px; text-align: right; }
+      main { padding-top: 39px; }
+      .workspace, .workspace.has-results { grid-template-columns: 1fr; }
+      .panel-inner, .summary-card, .chat-card { padding: 20px; }
+      .drop-zone { min-height: 190px; }
+    }
+    @media (max-width: 440px) {
+      .summary-title-row { align-items: flex-start; flex-direction: column; }
+      .download-button { margin-left: 45px; }
+      .chat-description { margin-left: 0; }
+      .brand-note { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" aria-label="FileIT home">
+      <span class="brand-mark" aria-hidden="true">F</span>
+      <div>
+        <div class="brand-name">FileIT</div>
+        <div class="brand-note">Your thoughtful document assistant</div>
+      </div>
+    </div>
+    <div class="privacy-note">PDF in. Clarity out.</div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div class="eyebrow">A calmer way to work with documents</div>
+      <h1>Make more sense<br>of what you read.</h1>
+      <p>Upload a PDF for a clear, useful summary. Then ask questions and get answers grounded in your document.</p>
+    </section>
+
+    <div class="workspace">
+      <section class="panel upload-panel" aria-labelledby="upload-heading">
+        <div class="panel-inner">
+          <div class="panel-heading">
+            <span class="step" aria-hidden="true">01</span>
+            <div>
+              <h2 id="upload-heading">Choose your document</h2>
+              <p>Start with a PDF from your device.</p>
+            </div>
+          </div>
+
+          <input id="file-input" type="file" accept=".pdf,application/pdf" hidden>
+          <button class="drop-zone" id="drop-zone" type="button" aria-describedby="file-hint">
+            <span class="upload-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"></path>
+                <path d="M5 14.5v3A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-3"></path>
+              </svg>
+            </span>
+            <span class="drop-title">Drop your PDF here</span>
+            <span class="drop-subtitle">or click to browse your files</span>
+            <span class="file-hint" id="file-hint">PDF files only</span>
+          </button>
+          <div class="selected-file" id="selected-file" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <path d="M14 2v6h6M8 13h8M8 17h8"></path>
+            </svg>
+            <span id="file-name"></span>
+          </div>
+          <button class="primary-button" id="summarize-button" type="button" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.64 5.64l2.12 2.12m8.48 8.48 2.12 2.12m0-12.72-2.12 2.12m-8.48 8.48-2.12 2.12"></path>
+              <circle cx="12" cy="12" r="4"></circle>
+            </svg>
+            Create my summary
+          </button>
+          <p class="status" id="upload-status" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="results" id="results" aria-label="Document results" hidden>
+        <article class="panel summary-card" aria-labelledby="summary-heading">
+          <div class="summary-title-row">
+            <div class="summary-title">
+              <span class="step" aria-hidden="true">04</span>
+              <div>
+                <h2 id="summary-heading">Final summary</h2>
+                <p class="brand-note">Built from research and five key points.</p>
+              </div>
+            </div>
+            <button class="download-button" id="download-button" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12m0 0 4-4m-4 4-4-4"></path>
+                <path d="M5 17v3h14v-3"></path>
+              </svg>
+              Download .docx
+            </button>
+          </div>
+          <details class="stage-details">
+            <summary>Stage 1 · Research</summary>
+            <div class="stage-content" id="research-text"></div>
+          </details>
+          <details class="stage-details">
+            <summary>Stage 2 · Five key points</summary>
+            <div class="stage-content" id="key-points-text"></div>
+          </details>
+          <h3 class="final-summary-heading">Stage 3 · Final summary</h3>
+          <div class="summary-text" id="summary-text" aria-live="polite"></div>
+        </article>
+
+        <section class="panel chat-card" aria-labelledby="chat-heading">
+          <div class="chat-title">
+            <span class="step" aria-hidden="true">05</span>
+            <h2 id="chat-heading">Ask about your PDF</h2>
+          </div>
+          <p class="chat-description">Get an AI response based on the document you uploaded.</p>
+          <div class="chat-history" id="chat-history" aria-live="polite" aria-label="Conversation"></div>
+          <form class="chat-form" id="chat-form">
+            <label for="question-input" hidden>Your question</label>
+            <input class="chat-input" id="question-input" type="text" placeholder="Ask a question about this document…" autocomplete="off" required>
+            <button class="send-button" id="send-button" type="submit" aria-label="Send question">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m22 2-7 20-4-9-9-4 20-7Z"></path>
+                <path d="M22 2 11 13"></path>
+              </svg>
+            </button>
+          </form>
+          <p class="chat-error" id="chat-error" role="alert" hidden></p>
+        </section>
+      </section>
+    </div>
+
+    <p class="footer-note">Your PDF is sent to the AI service to generate summaries and answers; this app does not store it.</p>
+  </main>
+
+  <script src="/static/document.js" type="module"></script>
+</body>
+</html>
