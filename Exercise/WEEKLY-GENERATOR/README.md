@@ -4,20 +4,27 @@ This is a weekly email generator that reads csv files one by one everyday, calcu
 
 ## How to Setup
 
-1. Ensure in your config.env file you have the set the following detaails:
+1. Install Python 3 on Windows and make sure the Python launcher (`py`) is available.
+2. Open Command Prompt in this folder and install the required packages:
 
-             i) EMAIL_ADDRESS=<youremail@gmail.com>
+   ```text
+   py -3 -m pip install schedule anthropic python-dotenv
+   ```
 
-             ii) EMAIL_PASSWORD= abcd efgh ijkl mnop
+3. Keep `config.env` beside `GENERATOR.bat` and `Day24_exercise.py`. Add these settings:
 
-             iii) ANTHROPIC_API= your_api_key_here
-2. Your Email Password is set in Settings->Two Factor Authentication->APP Password. You paste it in the config file.
-3. You get your Anthropic API from <https://platform.claude.com/keys/api-keys>. You paste the key in the config file.
+   ```text
+   EMAIL_ADDRESS=youremail@gmail.com
+   EMAIL_APP=your_gmail_app_password
+   ANTHROPIC_API=your_anthropic_api_key
+   ```
+
+   `config.env` is read by the Python script; do not run it as a command or share it. Create a Gmail app password under Google Account security / 2-Step Verification / App passwords. Get the Anthropic key from <https://platform.claude.com/keys/api-keys>.
 
 ### How to Run
 
-```text
-You double click Generator.bat to run the tool.
-```
+Double-click `GENERATOR.bat`. It creates `%USERPROFILE%\Documents\Sales` if needed and keeps the command window open while the scheduler runs. Keep the window open; the app checks for scheduled jobs every 30 seconds. The logs are in `Sales.log` inside the `Sales` folder. Press Ctrl+C to stop the generator.
+
+The script expects incoming CSV files in that `Sales` folder. It processes new CSVs daily at 18:00, merges CSVs on Friday at 18:00, and sends the report on Saturday at 18:00. The computer must be on and the generator running at those times.
 
 I would charge KES 25000 to setup this tool.
