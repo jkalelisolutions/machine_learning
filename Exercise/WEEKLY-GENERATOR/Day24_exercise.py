@@ -118,6 +118,8 @@ def send_email(summary):
     for row in data:
             name= row["Name"].strip().lower()
             total= float(row["Total"])
+            sale= sum(float(row["Total"]) for row in data)
+            sale_summary = f"Total Sales: KES {sale}"
             sales.append(
                 f"<tr>"
                 f"<td>{name}</td>"
@@ -125,10 +127,11 @@ def send_email(summary):
                 f"</tr>"
             )
     text= "\n".join(f"{row['Name']}: {row['Total']}" for row in data)
-
+    
     html_body = f"""
                  <html>
                     <body>
+                        <p> Total sales: {sale_summary} </p>
                        <h2>Sales Summary</h2>
                          <table style="border="1" cellpadding="8"">
                             <thead>
@@ -201,12 +204,21 @@ if __name__ == "__main__":
         schedule.every().day.at("18:00").do(process_file_daily)
         schedule.every().friday.at("18:00").do(merge_files, folder=Source)
         schedule.every().saturday.at("18:00").do(send_email, summary=Source)
-        
+
+        logging.info("Scheduler started: daily processing, Friday merge, Saturday email")
+        print(f"Sales generator is running. Log file: {Log}")
+        print("Scheduled jobs: daily at 18:00, Friday merge at 18:00, Saturday email at 18:00.")
+        print("Keep this window open. Press Ctrl+C to stop.")
+
         while True:
             schedule.run_pending()
             time.sleep(30)
+    except KeyboardInterrupt:
+        logging.info("Report process stopped by user")
+        print("\nSales generator stopped.")
     except Exception:
         logging.exception("Report process failed")
+        
     else:
         logging.info("Report process completed successfully")
     
